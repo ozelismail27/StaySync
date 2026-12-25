@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+
+    <main class="main-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h2 class="mb-0" id="page-title" data-testid="page-title">Genel Bakış Dashboard</h2>
+                <div class="text-muted small" th:text="'Tarih: ' + ${today}">Tarih</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="quick-actions" data-testid="quick-actions">
+                <a id="quick-action-new-reservation" data-testid="quick-action-new-reservation"
+                   th:href="@{/reservations/new}" class="btn btn-primary">+ Yeni Rezervasyon</a>
+                <a id="quick-action-front-desk" data-testid="quick-action-front-desk"
+                   th:href="@{/front-desk}" class="btn btn-outline-primary">Check-In / Check-Out</a>
+                <a id="quick-action-add-room" data-testid="quick-action-add-room"
+                   th:href="@{/rooms}" class="btn btn-outline-secondary">Oda Yönetimi</a>
+                <a id="quick-action-add-guest" data-testid="quick-action-add-guest"
+                   th:href="@{/guests}" class="btn btn-outline-secondary">Misafirler</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-4 border-primary" id="kpi-occupancy-rate" data-testid="kpi-occupancy-rate">
+                    <div class="text-muted small">Günlük Doluluk Oranı</div>
+                    <div class="fs-2 fw-bold text-primary" id="metric-occupancy-rate" data-testid="metric-occupancy-rate"
+                         th:text="${occupancyRate} + '%'">0%</div>
+                    <div class="small text-muted" th:text="${occupiedCount} + ' / ' + ${totalRooms} + ' oda dolu'">0 / 0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-4 border-success" id="kpi-available-rooms" data-testid="kpi-available-rooms">
+                    <div class="text-muted small">Müsait Oda Sayısı</div>
+                    <div class="fs-2 fw-bold text-success" id="metric-available-rooms" data-testid="metric-available-rooms"
+                         th:text="${availableCount}">0</div>
+                    <div class="small text-muted" th:text="'Temizlik: ' + ${cleaningCount} + ' | Bakım: ' + ${maintenanceCount}">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-4 border-info" id="kpi-today-arrivals" data-testid="kpi-today-arrivals">
+                    <div class="text-muted small">Bugünkü Girişler</div>
+                    <div class="fs-2 fw-bold text-info" id="metric-today-arrivals" data-testid="metric-today-arrivals"
+                         th:text="${todayArrivalsCount}">0</div>
+                    <div class="small text-muted">Planlanan Check-In</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-4 border-warning" id="kpi-today-departures" data-testid="kpi-today-departures">
+                    <div class="text-muted small">Bugünkü Çıkışlar</div>
+                    <div class="fs-2 fw-bold text-warning" id="metric-today-departures" data-testid="metric-today-departures"
+                         th:text="${todayDeparturesCount}">0</div>
+                    <div class="small text-muted">Planlanan Check-Out</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Oda Durumları</h5>
+                        <a th:href="@{/rooms}" class="btn btn-sm btn-outline-primary">Tüm Odalar</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="dashboard-rooms-table" data-testid="dashboard-rooms-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Oda</th>
+                                    <th>Tip</th>
+                                    <th>Taban Fiyat</th>
+                                    <th>Kapasite</th>
+                                    <th>Durum</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="room : ${rooms}" th:attr="data-testid=${'dashboard-room-row-' + room.roomNumber}">
+                                    <td class="fw-semibold">
+                                        <a th:href="@{/rooms/{id}(id=${room.id})}" th:text="${room.roomNumber}">101</a>
+                                    </td>
+                                    <td th:text="${room.roomType}">STANDARD</td>
+                                    <td th:text="${room.basePrice}">1800.00</td>
+                                    <td th:text="${room.capacity}">2</td>
+                                    <td>
+                                        <span class="badge status-badge"
+                                              th:classappend="${room.status.name() == 'AVAILABLE'} ? 'bg-success' :
+                                                              (${room.status.name() == 'OCCUPIED'} ? 'bg-primary' :
+                                                              (${room.status.name() == 'OUT_OF_CHECKOUT'} ? 'bg-warning text-dark' : 'bg-danger'))"
+                                              th:text="${room.status}">AVAILABLE</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Aktif / Bekleyen Rezervasyonlar</h5>
+                        <a th:href="@{/reservations}" class="btn btn-sm btn-outline-primary">Tüm Rezervasyonlar</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="dashboard-reservations-table" data-testid="dashboard-reservations-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Kod</th>
+                                    <th>Misafir</th>
+                                    <th>Oda</th>
+                                    <th>Tarih</th>
+                                    <th>Tutar</th>
+                                    <th>Durum</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(activeReservations)}">
+                                    <td colspan="6" class="text-center text-muted py-3">Aktif rezervasyon yok.</td>
+                                </tr>
+                                <tr th:each="res : ${activeReservations}" th:attr="data-testid=${'dashboard-res-row-' + res.reservationCode}">
+                                    <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                                    <td th:text="${res.guestName}">Guest</td>
+                                    <td th:text="${res.room.roomNumber}">101</td>
+                                    <td class="small" th:text="${res.checkInDate} + ' → ' + ${res.checkOutDate}">Dates</td>
+                                    <td th:text="${res.totalAmount}">0.00</td>
+                                    <td>
+                                        <span class="badge status-badge"
+                                              th:classappend="${res.status.name() == 'CONFIRMED'} ? 'bg-success' :
+                                                              (${res.status.name() == 'CHECKED_IN'} ? 'bg-primary' : 'bg-secondary')"
+                                              th:text="${res.status}">CONFIRMED</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

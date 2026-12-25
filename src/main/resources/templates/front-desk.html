@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Resepsiyon Check-In / Check-Out')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('front-desk')}"></aside>
+
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-0" id="page-title" data-testid="page-title">Resepsiyon Check-In / Check-Out</h2>
+                <div class="text-muted small" th:text="'Tarih: ' + ${today}">Tarih</div>
+            </div>
+            <a id="btn-frontdesk-new-res" data-testid="btn-frontdesk-new-res"
+               th:href="@{/reservations/new}" class="btn btn-primary">+ Yeni Rezervasyon</a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card p-3 border-start border-4 border-success">
+                    <div class="text-muted small">Bugünkü Girişler</div>
+                    <div class="fs-3 fw-bold text-success" id="frontdesk-arrivals-count" data-testid="frontdesk-arrivals-count"
+                         th:text="${#lists.size(todayArrivals)}">0</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 border-start border-4 border-warning">
+                    <div class="text-muted small">Bugünkü Çıkışlar</div>
+                    <div class="fs-3 fw-bold text-warning" id="frontdesk-departures-count" data-testid="frontdesk-departures-count"
+                         th:text="${#lists.size(todayDepartures)}">0</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 border-start border-4 border-primary">
+                    <div class="text-muted small">Aktif Konaklayanlar</div>
+                    <div class="fs-3 fw-bold text-primary" id="frontdesk-checkedin-count" data-testid="frontdesk-checkedin-count"
+                         th:text="${#lists.size(checkedInGuests)}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Check-In Bekleyenler (CONFIRMED)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="checkin-table" data-testid="checkin-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Kod</th>
+                                    <th>Misafir</th>
+                                    <th>Oda</th>
+                                    <th>Tarih</th>
+                                    <th>İşlem</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(readyForCheckIn)}">
+                                    <td colspan="5" class="text-center text-muted py-3">Check-in bekleyen rezervasyon yok.</td>
+                                </tr>
+                                <tr th:each="res : ${readyForCheckIn}" th:attr="data-testid=${'checkin-row-' + res.reservationCode}">
+                                    <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                                    <td th:text="${res.guestName}">Guest</td>
+                                    <td>
+                                        <span class="fw-bold" th:text="${res.room.roomNumber}">101</span>
+                                        <span class="badge status-badge ms-1"
+                                              th:attr="data-testid=${'checkin-room-status-' + res.room.roomNumber}"
+                                              th:classappend="${res.room.status.name() == 'AVAILABLE'} ? 'bg-success' : 'bg-warning text-dark'"
+                                              th:text="${res.room.status}">AVAILABLE</span>
+                                    </td>
+                                    <td class="small" th:text="${res.checkInDate + ' → ' + res.checkOutDate}">dates</td>
+                                    <td>
+                                        <form th:action="@{/front-desk/reservations/{id}/check-in(id=${res.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-success"
+                                                    th:attr="data-testid=${'btn-checkin-' + res.id}">Check-In Yap</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Konaklayan Misafirler / Check-Out (CHECKED_IN)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="checkout-table" data-testid="checkout-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Kod</th>
+                                    <th>Misafir</th>
+                                    <th>Oda</th>
+                                    <th>Check-Out</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(checkedInGuests)}">
+                                    <td colspan="4" class="text-center text-muted py-3">Şu an konaklayan misafir yok.</td>
+                                </tr>
+                                <tr th:each="res : ${checkedInGuests}" th:attr="data-testid=${'checkout-row-' + res.reservationCode}">
+                                    <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                                    <td th:text="${res.guestName}">Guest</td>
+                                    <td>
+                                        <span class="fw-bold" th:text="${res.room.roomNumber}">101</span>
+                                        <span class="badge bg-primary status-badge ms-1" th:text="${res.room.status}">OCCUPIED</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <form th:action="@{/front-desk/reservations/{id}/check-out(id=${res.id})}" method="post">
+                                                <input type="hidden" name="requiresCleaning" value="true">
+                                                <button type="submit" class="btn btn-sm btn-warning"
+                                                        th:attr="data-testid=${'btn-checkout-cleaning-' + res.id}">Check-Out (Temizliğe)</button>
+                                            </form>
+                                            <form th:action="@{/front-desk/reservations/{id}/check-out(id=${res.id})}" method="post">
+                                                <input type="hidden" name="requiresCleaning" value="false">
+                                                <button type="submit" class="btn btn-sm btn-outline-success"
+                                                        th:attr="data-testid=${'btn-checkout-available-' + res.id}">Direkt Müsait</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

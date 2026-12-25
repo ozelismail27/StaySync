@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yeni Rezervasyon')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('reservations-new')}"></aside>
+
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0" id="page-title" data-testid="page-title">Yeni Rezervasyon Oluştur</h2>
+            <a id="btn-back-to-reservations" data-testid="btn-back-to-reservations"
+               th:href="@{/reservations}" class="btn btn-outline-secondary">← Rezervasyonlara Dön</a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Rezervasyon Bilgileri</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="new-reservation-form" data-testid="new-reservation-form"
+                              th:action="@{/reservations}" method="post">
+                            <div class="mb-3">
+                                <label for="res-room-id" class="form-label">Oda Seçimi</label>
+                                <select id="res-room-id" data-testid="select-res-room" name="roomId" class="form-select" required>
+                                    <option th:each="room : ${rooms}"
+                                            th:value="${room.id}"
+                                            th:text="${room.roomNumber + ' - ' + room.roomType + ' (Kapasite: ' + room.capacity + ', Taban: ' + room.basePrice + ', Durum: ' + room.status + ')'}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label for="res-checkin" class="form-label">Giriş Tarihi</label>
+                                    <input id="res-checkin" data-testid="input-res-checkin" type="date" name="checkInDate"
+                                           class="form-control" th:value="${today}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="res-checkout" class="form-label">Çıkış Tarihi</label>
+                                    <input id="res-checkout" data-testid="input-res-checkout" type="date" name="checkOutDate"
+                                           class="form-control" th:value="${tomorrow}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="res-guest-count" class="form-label">Kişi Sayısı</label>
+                                    <input id="res-guest-count" data-testid="input-res-guest-count" type="number" min="1" max="10"
+                                           name="guestCount" class="form-control" value="2" required>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <div class="mb-3">
+                                <label for="res-guest-id" class="form-label">Kayıtlı Misafir Seç (Opsiyonel)</label>
+                                <select id="res-guest-id" data-testid="select-res-guest" name="guestId" class="form-select">
+                                    <option value="">-- Yeni Misafir Bilgisi Gir --</option>
+                                    <option th:each="guest : ${guests}"
+                                            th:value="${guest.id}"
+                                            th:text="${guest.fullName + ' (' + guest.email + ')'}"></option>
+                                </select>
+                            </div>
+
+                            <div id="new-guest-fields" data-testid="new-guest-fields">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="res-guest-name" class="form-label">Misafir Adı Soyadı</label>
+                                        <input id="res-guest-name" data-testid="input-res-guest-name" type="text"
+                                               name="guestName" class="form-control" placeholder="ör. Ali Veli">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="res-guest-email" class="form-label">Misafir E-posta</label>
+                                        <input id="res-guest-email" data-testid="input-res-guest-email" type="email"
+                                               name="guestEmail" class="form-control" placeholder="ornek@mail.com">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="res-guest-phone" class="form-label">Misafir Telefon</label>
+                                    <input id="res-guest-phone" data-testid="input-res-guest-phone" type="text"
+                                           name="guestPhone" class="form-control" placeholder="+90 555 ...">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="res-notes" class="form-label">Notlar</label>
+                                <textarea id="res-notes" data-testid="input-res-notes" name="notes"
+                                          class="form-control" rows="2"></textarea>
+                            </div>
+
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="res-confirm-immediately"
+                                       data-testid="checkbox-res-confirm" name="confirmImmediately" value="true" checked>
+                                <label class="form-check-label" for="res-confirm-immediately">
+                                    Oluştururken Onayla (CONFIRMED)
+                                </label>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="button" id="btn-preview-price" data-testid="btn-preview-price"
+                                        class="btn btn-outline-info">Dinamik Fiyatı Önizle</button>
+                                <button type="submit" id="btn-submit-reservation" data-testid="btn-submit-reservation"
+                                        class="btn btn-primary flex-grow-1">Rezervasyonu Onayla ve Kaydet</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card" id="price-preview-card" data-testid="price-preview-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Dinamik Fiyat Önizlemesi</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="price-preview-box" data-testid="price-preview-box" class="alert alert-light border mb-0">
+                            Oda ve tarih seçip <strong>Dinamik Fiyatı Önizle</strong> butonuna tıklayın.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    const guestSelect = document.getElementById('res-guest-id');
+    const newGuestFields = document.getElementById('new-guest-fields');
+
+    function syncGuestFields() {
+        const hasExistingGuest = guestSelect.value !== '';
+        newGuestFields.style.display = hasExistingGuest ? 'none' : 'block';
+        document.getElementById('res-guest-name').required = !hasExistingGuest;
+        document.getElementById('res-guest-email').required = !hasExistingGuest;
+    }
+
+    guestSelect.addEventListener('change', syncGuestFields);
+    syncGuestFields();
+
+    async function fetchPriceQuote() {
+        const roomId = document.getElementById('res-room-id').value;
+        const checkInDate = document.getElementById('res-checkin').value;
+        const checkOutDate = document.getElementById('res-checkout').value;
+        const previewBox = document.getElementById('price-preview-box');
+
+        previewBox.classList.remove('alert-danger', 'alert-light', 'alert-success');
+        try {
+            const resp = await fetch('/api/v1/reservations/quote', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({roomId: Number(roomId), checkInDate, checkOutDate})
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                previewBox.classList.add('alert-danger');
+                previewBox.textContent = data.message || 'Fiyat hesaplanamadı.';
+                return;
+            }
+            previewBox.classList.add('alert-success');
+            let nightsHtml = '';
+            if (Array.isArray(data.nightlyDetails)) {
+                nightsHtml = '<ul class="mb-2 mt-2 small">' + data.nightlyDetails.map(n =>
+                    `<li>${n.date}: <strong>${n.finalPrice}</strong> (Taban: ${n.basePrice}${n.appliedRules.length ? ', Kurallar: ' + n.appliedRules.join(', ') : ''})</li>`
+                ).join('') + '</ul>';
+            }
+            previewBox.innerHTML =
+                `<div class="fs-4 fw-bold" id="preview-total-amount" data-testid="preview-total-amount">Toplam: ${data.totalAmount}</div>` +
+                `<div class="small">Gece Sayısı: ${data.nights} | Taban Toplam: ${data.baseSubtotal}</div>` +
+                nightsHtml +
+                `<div class="small text-muted" id="preview-summary" data-testid="preview-summary">${data.summary}</div>`;
+        } catch (err) {
+            previewBox.classList.add('alert-danger');
+            previewBox.textContent = 'Fiyat önizleme servisine ulaşılamadı.';
+        }
+    }
+
+    document.getElementById('btn-preview-price').addEventListener('click', fetchPriceQuote);
+</script>
+</body>
+</html>

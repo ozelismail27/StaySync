@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Oda Detayı')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('rooms')}"></aside>
+
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-0" id="page-title" data-testid="page-title"
+                    th:text="'Oda ' + ${room.roomNumber} + ' Detayları'">Oda Detayları</h2>
+                <div class="text-muted small" th:text="${room.roomType}">STANDARD</div>
+            </div>
+            <a id="btn-back-to-rooms" data-testid="btn-back-to-rooms" th:href="@{/rooms}" class="btn btn-outline-secondary">
+                ← Odalara Dön
+            </a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+                <div class="card" id="room-info-card" data-testid="room-info-card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Oda Özellikleri</h5>
+                        <span id="room-detail-status" data-testid="room-detail-status" class="badge status-badge"
+                              th:classappend="${room.status.name() == 'AVAILABLE'} ? 'bg-success' :
+                                              (${room.status.name() == 'OCCUPIED'} ? 'bg-primary' :
+                                              (${room.status.name() == 'OUT_OF_CHECKOUT'} ? 'bg-warning text-dark' : 'bg-danger'))"
+                              th:text="${room.status}">AVAILABLE</span>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-3">
+                            <dt class="col-sm-5">Oda Numarası</dt>
+                            <dd class="col-sm-7 fw-bold" id="detail-room-number" data-testid="detail-room-number" th:text="${room.roomNumber}">101</dd>
+
+                            <dt class="col-sm-5">Oda Tipi</dt>
+                            <dd class="col-sm-7" id="detail-room-type" data-testid="detail-room-type" th:text="${room.roomType}">STANDARD</dd>
+
+                            <dt class="col-sm-5">Taban Fiyat</dt>
+                            <dd class="col-sm-7" id="detail-room-price" data-testid="detail-room-price" th:text="${room.basePrice}">1800.00</dd>
+
+                            <dt class="col-sm-5">Kapasite</dt>
+                            <dd class="col-sm-7" id="detail-room-capacity" data-testid="detail-room-capacity" th:text="${room.capacity} + ' Kişi'">2 Kişi</dd>
+
+                            <dt class="col-sm-5">Kat</dt>
+                            <dd class="col-sm-7" id="detail-room-floor" data-testid="detail-room-floor" th:text="${room.floor != null ? room.floor : '-'}">1</dd>
+
+                            <dt class="col-sm-5">Açıklama</dt>
+                            <dd class="col-sm-7" id="detail-room-description" data-testid="detail-room-description" th:text="${room.description != null ? room.description : '-'}">-</dd>
+                        </dl>
+
+                        <form id="room-detail-status-form" data-testid="room-detail-status-form"
+                              th:action="@{/rooms/{id}/status(id=${room.id})}" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="redirectTo" th:value="@{/rooms/{id}(id=${room.id})}">
+                            <select id="detail-select-status" data-testid="detail-select-status" name="status" class="form-select">
+                                <option th:each="st : ${roomStatuses}"
+                                        th:value="${st}"
+                                        th:text="${st}"
+                                        th:selected="${st == room.status}"></option>
+                            </select>
+                            <button type="submit" id="btn-detail-update-status" data-testid="btn-detail-update-status"
+                                    class="btn btn-primary">Durumu Güncelle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Rezervasyon Geçmişi ve Özeti</h5>
+                        <a th:href="@{/reservations/new}" class="btn btn-sm btn-outline-primary">+ Rezervasyon Oluştur</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="room-reservations-table" data-testid="room-reservations-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Kod</th>
+                                    <th>Misafir</th>
+                                    <th>Giriş - Çıkış</th>
+                                    <th>Tutar</th>
+                                    <th>Durum</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(reservations)}">
+                                    <td colspan="5" class="text-center text-muted py-3">Bu odaya ait rezervasyon bulunmuyor.</td>
+                                </tr>
+                                <tr th:each="res : ${reservations}" th:attr="data-testid=${'room-res-row-' + res.reservationCode}">
+                                    <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                                    <td th:text="${res.guestName}">Guest</td>
+                                    <td class="small" th:text="${res.checkInDate + ' → ' + res.checkOutDate}">dates</td>
+                                    <td th:text="${res.totalAmount}">1800.00</td>
+                                    <td>
+                                        <span class="badge status-badge"
+                                              th:classappend="${res.status.name() == 'CONFIRMED'} ? 'bg-success' :
+                                                              (${res.status.name() == 'CHECKED_IN'} ? 'bg-primary' :
+                                                              (${res.status.name() == 'CHECKED_OUT'} ? 'bg-dark' :
+                                                              (${res.status.name() == 'CANCELLED'} ? 'bg-danger' : 'bg-secondary')))"
+                                              th:text="${res.status}">CONFIRMED</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kullanıcı Yönetimi')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Kullanıcı ve Rol Yönetimi</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Yeni Kullanıcı Ekle</h5></div>
+                    <div class="card-body">
+                        <form id="create-user-form" data-testid="create-user-form" th:action="@{/users}" method="post">
+                            <div class="mb-3">
+                                <label for="user-username" class="form-label">Kullanıcı Adı</label>
+                                <input id="user-username" data-testid="input-user-username" type="text" name="username" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="user-password" class="form-label">Şifre</label>
+                                <input id="user-password" data-testid="input-user-password" type="password" name="password" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="user-fullname" class="form-label">Ad Soyad</label>
+                                <input id="user-fullname" data-testid="input-user-fullname" type="text" name="fullName" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="user-email" class="form-label">E-posta</label>
+                                <input id="user-email" data-testid="input-user-email" type="email" name="email" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="user-role" class="form-label">Rol</label>
+                                <select id="user-role" data-testid="select-user-role" name="roleName" class="form-select" required>
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" id="btn-create-user" data-testid="btn-create-user" class="btn btn-primary w-100">Kullanıcı Oluştur</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Sistem Kullanıcıları</h5></div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0 align-middle" id="users-table" data-testid="users-table">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Kullanıcı Adı</th>
+                                <th>Ad Soyad</th>
+                                <th>E-posta</th>
+                                <th>Roller</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="u : ${users}" th:attr="data-testid=${'user-row-' + u.username}">
+                                <td class="fw-bold" th:text="${u.username}">admin</td>
+                                <td th:text="${u.fullName}">Admin</td>
+                                <td th:text="${u.email}">admin@staysync.local</td>
+                                <td>
+                                    <span th:each="r : ${u.roles}" class="badge bg-info text-dark me-1" th:text="${r.name}">ADMIN</span>
+                                </td>
+                                <td>
+                                    <span class="badge status-badge" th:attr="data-testid=${'user-status-' + u.username}"
+                                          th:classappend="${u.enabled} ? 'bg-success' : 'bg-secondary'"
+                                          th:text="${u.enabled ? 'ACTIVE' : 'DISABLED'}">ACTIVE</span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/users/{id}/toggle(id=${u.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                th:attr="data-testid=${'btn-toggle-user-' + u.username}">Durum Değiştir</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

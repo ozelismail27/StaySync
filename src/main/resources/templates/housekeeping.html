@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kat Hizmetleri')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('housekeeping')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Kat Hizmetleri / Temizlik Takibi</h2>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card p-3 border-start border-4 border-warning">
+                    <div class="text-muted small">Temizlik Bekleyen (OUT_OF_CHECKOUT)</div>
+                    <div class="fs-3 fw-bold text-warning" id="hk-cleaning-count" data-testid="hk-cleaning-count"
+                         th:text="${cleaningCount}">0</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 border-start border-4 border-danger">
+                    <div class="text-muted small">Bakımda (MAINTENANCE)</div>
+                    <div class="fs-3 fw-bold text-danger" id="hk-maintenance-count" data-testid="hk-maintenance-count"
+                         th:text="${maintenanceCount}">0</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 border-start border-4 border-success">
+                    <div class="text-muted small">Müsait (AVAILABLE)</div>
+                    <div class="fs-3 fw-bold text-success" id="hk-available-count" data-testid="hk-available-count"
+                         th:text="${availableCount}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form id="housekeeping-filter-form" data-testid="housekeeping-filter-form"
+                      th:action="@{/housekeeping}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label for="hk-filter-status" class="form-label">Oda Durumu Filtresi</label>
+                        <select id="hk-filter-status" data-testid="select-hk-filter-status" name="status" class="form-select">
+                            <option value="">Tümü</option>
+                            <option th:each="st : ${roomStatuses}"
+                                    th:value="${st}"
+                                    th:text="${st}"
+                                    th:selected="${selectedStatus == st}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 d-flex gap-2">
+                        <button type="submit" id="btn-filter-hk" data-testid="btn-filter-hk" class="btn btn-primary">Filtrele</button>
+                        <a id="btn-reset-hk" data-testid="btn-reset-hk" th:href="@{/housekeeping}" class="btn btn-outline-secondary">Temizle</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Oda Temizlik ve Bakım Listesi</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" id="housekeeping-table" data-testid="housekeeping-table">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Oda No</th>
+                            <th>Tip</th>
+                            <th>Kat</th>
+                            <th>Mevcut Durum</th>
+                            <th>Hızlı Temizlik Onayı</th>
+                            <th>Durum Değiştir</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(rooms)}">
+                            <td colspan="6" class="text-center text-muted py-3">Filtreye uygun oda bulunamadı.</td>
+                        </tr>
+                        <tr th:each="room : ${rooms}" th:attr="data-testid=${'hk-row-' + room.roomNumber}">
+                            <td class="fw-bold" th:text="${room.roomNumber}">101</td>
+                            <td th:text="${room.roomType}">STANDARD</td>
+                            <td th:text="${room.floor != null ? room.floor : '-'}">1</td>
+                            <td>
+                                <span class="badge status-badge"
+                                      th:attr="data-testid=${'hk-status-' + room.roomNumber}"
+                                      th:classappend="${room.status.name() == 'AVAILABLE'} ? 'bg-success' :
+                                                      (${room.status.name() == 'OCCUPIED'} ? 'bg-primary' :
+                                                      (${room.status.name() == 'OUT_OF_CHECKOUT'} ? 'bg-warning text-dark' : 'bg-danger'))"
+                                      th:text="${room.status}">AVAILABLE</span>
+                            </td>
+                            <td>
+                                <form th:if="${room.status.name() == 'OUT_OF_CHECKOUT'}"
+                                      th:action="@{/housekeeping/rooms/{id}/complete(id=${room.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            th:attr="data-testid=${'btn-hk-complete-' + room.roomNumber}">Temizlik Tamam (Müsait)</button>
+                                </form>
+                                <span th:if="${room.status.name() != 'OUT_OF_CHECKOUT'}" class="text-muted small">-</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/housekeeping/rooms/{id}/status(id=${room.id})}" method="post" class="d-flex gap-2">
+                                    <select name="status" class="form-select form-select-sm"
+                                            th:attr="data-testid=${'select-hk-status-' + room.roomNumber}">
+                                        <option th:each="st : ${roomStatuses}"
+                                                th:value="${st}"
+                                                th:text="${st}"
+                                                th:selected="${st == room.status}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary"
+                                            th:attr="data-testid=${'btn-hk-save-' + room.roomNumber}">Güncelle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

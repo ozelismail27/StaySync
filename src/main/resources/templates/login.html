@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giriş Yap')}"></head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+<div class="container" style="max-width: 420px;">
+    <div class="card shadow-sm p-4">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary mb-1" data-testid="login-brand">StaySync</h2>
+            <p class="text-muted small mb-0">Otel Oda ve Rezervasyon Yönetimi</p>
+        </div>
+
+        <div th:if="${param.error}" id="login-error" data-testid="login-error" class="alert alert-danger py-2 small">
+            Geçersiz kullanıcı adı veya şifre.
+        </div>
+        <div th:if="${param.logout}" id="login-logout" data-testid="login-logout" class="alert alert-info py-2 small">
+            Oturumunuz kapatıldı.
+        </div>
+
+        <form th:action="@{/login}" method="post" id="login-form" data-testid="login-form">
+            <div class="mb-3">
+                <label for="username" class="form-label">Kullanıcı Adı</label>
+                <input id="username" data-testid="input-username" type="text" name="username"
+                       class="form-control" placeholder="admin" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Şifre</label>
+                <input id="password" data-testid="input-password" type="password" name="password"
+                       class="form-control" placeholder="••••••" required>
+            </div>
+            <button type="submit" id="btn-login" data-testid="btn-login" class="btn btn-primary w-100">
+                Giriş Yap
+            </button>
+        </form>
+
+        <hr class="my-3">
+        <div class="small text-muted">
+            <div><strong>Varsayılan Hesaplar:</strong></div>
+            <div>Admin: <code>admin / admin123</code></div>
+            <div>Resepsiyon: <code>reception / reception123</code></div>
+            <div>Kat Hizmetleri: <code>housekeeping / housekeeping123</code></div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

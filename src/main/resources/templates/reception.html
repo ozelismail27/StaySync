@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Check-In / Check-Out')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reception')}"></nav>
+
+<div class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Check-In Bekleyenler (CONFIRMED)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Kod</th>
+                                <th>Misafir</th>
+                                <th>Oda</th>
+                                <th>Giriş - Çıkış</th>
+                                <th>İşlem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(readyForCheckIn)}">
+                                <td colspan="5" class="text-center text-muted py-3">Check-in bekleyen rezervasyon yok.</td>
+                            </tr>
+                            <tr th:each="res : ${readyForCheckIn}">
+                                <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                                <td th:text="${res.guestName}">Guest</td>
+                                <td>
+                                    <span class="fw-bold" th:text="${res.room.roomNumber}">101</span>
+                                    <span class="badge bg-light text-dark border" th:text="${res.room.status}">AVAILABLE</span>
+                                </td>
+                                <td class="small" th:text="${res.checkInDate + ' → ' + res.checkOutDate}">dates</td>
+                                <td>
+                                    <form th:action="@{/reception/reservations/{id}/check-in(id=${res.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-success">Check-In Yap</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Konaklayan Misafirler (CHECKED_IN)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Kod</th>
+                                <th>Misafir</th>
+                                <th>Oda</th>
+                                <th>Check-Out İşlemi</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(checkedInGuests)}">
+                                <td colspan="4" class="text-center text-muted py-3">Şu an konaklayan misafir yok.</td>
+                            </tr>
+                            <tr th:each="res : ${checkedInGuests}">
+                                <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                                <td th:text="${res.guestName}">Guest</td>
+                                <td class="fw-bold" th:text="${res.room.roomNumber}">101</td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <form th:action="@{/reception/reservations/{id}/check-out(id=${res.id})}" method="post">
+                                            <input type="hidden" name="requiresCleaning" value="true">
+                                            <button type="submit" class="btn btn-sm btn-warning">Check-Out (Temizliğe)</button>
+                                        </form>
+                                        <form th:action="@{/reception/reservations/{id}/check-out(id=${res.id})}" method="post">
+                                            <input type="hidden" name="requiresCleaning" value="false">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Direkt Müsait</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Temizlik / Onay Bekleyen Odalar (OUT_OF_CHECKOUT)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Oda</th>
+                                <th>Tip</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(housekeepingRooms)}">
+                                <td colspan="4" class="text-center text-muted py-3">Temizlik bekleyen oda yok.</td>
+                            </tr>
+                            <tr th:each="room : ${housekeepingRooms}">
+                                <td class="fw-bold" th:text="${room.roomNumber}">202</td>
+                                <td th:text="${room.roomType}">DELUXE</td>
+                                <td><span class="badge bg-warning text-dark" th:text="${room.status}">OUT_OF_CHECKOUT</span></td>
+                                <td>
+                                    <form th:action="@{/reception/rooms/{roomId}/housekeeping-complete(roomId=${room.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-primary">Temizlik Tamam (AVAILABLE)</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

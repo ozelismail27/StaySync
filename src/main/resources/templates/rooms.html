@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Oda Yönetimi')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('rooms')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Oda Yönetimi</h2>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form id="room-filter-form" data-testid="room-filter-form" th:action="@{/rooms}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="filter-room-type" class="form-label">Oda Tipi Filtresi</label>
+                        <select id="filter-room-type" data-testid="filter-room-type" name="roomType" class="form-select">
+                            <option value="">Tüm Tipler</option>
+                            <option th:each="type : ${roomTypes}"
+                                    th:value="${type}"
+                                    th:text="${type}"
+                                    th:selected="${selectedRoomType == type}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="filter-room-status" class="form-label">Durum Filtresi</label>
+                        <select id="filter-room-status" data-testid="filter-room-status" name="status" class="form-select">
+                            <option value="">Tüm Durumlar</option>
+                            <option th:each="st : ${roomStatuses}"
+                                    th:value="${st}"
+                                    th:text="${st}"
+                                    th:selected="${selectedStatus == st}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" id="btn-filter-rooms" data-testid="btn-filter-rooms" class="btn btn-primary">Filtrele</button>
+                        <a id="btn-reset-room-filter" data-testid="btn-reset-room-filter" th:href="@{/rooms}" class="btn btn-outline-secondary">Temizle</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Yeni Oda Ekle</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="create-room-form" data-testid="create-room-form" th:action="@{/rooms}" method="post">
+                            <div class="mb-3">
+                                <label for="room-number" class="form-label">Oda Numarası</label>
+                                <input id="room-number" data-testid="input-room-number" type="text" name="roomNumber"
+                                       class="form-control" placeholder="ör. 203" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="room-type" class="form-label">Oda Tipi</label>
+                                <select id="room-type" data-testid="select-room-type" name="roomType" class="form-select" required>
+                                    <option th:each="type : ${roomTypes}" th:value="${type}" th:text="${type}"></option>
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col">
+                                    <label for="room-base-price" class="form-label">Taban Fiyat</label>
+                                    <input id="room-base-price" data-testid="input-room-base-price" type="number" step="0.01"
+                                           min="1" name="basePrice" class="form-control" required>
+                                </div>
+                                <div class="col">
+                                    <label for="room-capacity" class="form-label">Kapasite</label>
+                                    <input id="room-capacity" data-testid="input-room-capacity" type="number" min="1" max="10"
+                                           name="capacity" class="form-control" value="2" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="room-floor" class="form-label">Kat</label>
+                                <input id="room-floor" data-testid="input-room-floor" type="number" name="floor"
+                                       class="form-control" value="1">
+                            </div>
+                            <div class="mb-3">
+                                <label for="room-description" class="form-label">Açıklama</label>
+                                <textarea id="room-description" data-testid="input-room-description" name="description"
+                                          class="form-control" rows="2"></textarea>
+                            </div>
+                            <button type="submit" id="btn-create-room" data-testid="btn-create-room"
+                                    class="btn btn-primary w-100">Oda Oluştur</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Oda Listesi</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="rooms-table" data-testid="rooms-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Oda No</th>
+                                    <th>Tip</th>
+                                    <th>Taban Fiyat</th>
+                                    <th>Kapasite</th>
+                                    <th>Durum</th>
+                                    <th>Durum Güncelle</th>
+                                    <th>Detay</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(rooms)}">
+                                    <td colspan="7" class="text-center text-muted py-3">Filtreye uygun oda bulunamadı.</td>
+                                </tr>
+                                <tr th:each="room : ${rooms}" th:attr="data-testid=${'room-row-' + room.roomNumber}">
+                                    <td class="fw-bold" th:text="${room.roomNumber}">101</td>
+                                    <td th:text="${room.roomType}">STANDARD</td>
+                                    <td th:text="${room.basePrice}">1800.00</td>
+                                    <td th:text="${room.capacity}">2</td>
+                                    <td>
+                                        <span class="badge status-badge"
+                                              th:attr="data-testid=${'room-status-badge-' + room.roomNumber}"
+                                              th:classappend="${room.status.name() == 'AVAILABLE'} ? 'bg-success' :
+                                                              (${room.status.name() == 'OCCUPIED'} ? 'bg-primary' :
+                                                              (${room.status.name() == 'OUT_OF_CHECKOUT'} ? 'bg-warning text-dark' : 'bg-danger'))"
+                                              th:text="${room.status}">AVAILABLE</span>
+                                    </td>
+                                    <td>
+                                        <form th:action="@{/rooms/{id}/status(id=${room.id})}" method="post" class="d-flex gap-2">
+                                            <select name="status" class="form-select form-select-sm"
+                                                    th:attr="data-testid=${'select-room-status-' + room.roomNumber}">
+                                                <option th:each="st : ${roomStatuses}"
+                                                        th:value="${st}"
+                                                        th:text="${st}"
+                                                        th:selected="${st == room.status}"></option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    th:attr="data-testid=${'btn-update-room-status-' + room.roomNumber}">Kaydet</button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/rooms/{id}(id=${room.id})}"
+                                           th:attr="data-testid=${'link-room-detail-' + room.roomNumber}"
+                                           class="btn btn-sm btn-outline-primary">Detay</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

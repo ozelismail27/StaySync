@@ -1,0 +1,85 @@
+name: StaySync CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  quality-gate:
+    name: Build, Test & AI Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Code Checkout
+        uses: actions/checkout@v4
+
+      - name: 1. Setup Java 21 & Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: 1. Setup Headless Chrome & WebDriver
+        uses: browser-actions/setup-chrome@v1
+
+      - name: 2. Build & Unit Test
+        run: mvn -B test -DexcludedGroups=integration,e2e,ai-agent
+
+      - name: 3. Integration Test (H2 In-Memory DB)
+        run: mvn -B test -Dgroups=integration
+
+      - name: 4. E2E Test (Headless Chrome Selenium)
+        run: mvn -B test -Dgroups=e2e
+
+      - name: 5. AI Agent Test & Report Generation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OLLAMA_BASE_URL: ${{ vars.OLLAMA_BASE_URL }}
+          OLLAMA_MODEL: ${{ vars.OLLAMA_MODEL }}
+        run: mvn -B test -Dgroups=ai-agent
+
+      - name: Upload Test Reports & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staysync-test-artifacts
+          if-no-files-found: ignore
+          path: |
+            target/surefire-reports/
+            target/ai-agent-reports/
+            target/screenshots/
+
+  deploy:
+    name: 6. Package & Deploy
+    needs: quality-gate
+    if: success() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21 & Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build Release Artifact
+        run: mvn -B package -DskipTests
+
+      - name: Upload Deployable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: staysync-release-jar
+          path: target/*.jar
+
+      - name: Deploy Step
+        run: |
+          echo "All quality gates (Unit, Integration, E2E, AI Agent) passed."
+          echo "Release artifact packaged and ready for deployment."

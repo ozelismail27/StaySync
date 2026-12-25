@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Arıza & Bakım')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('maintenance')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Arıza ve Bakım Talepleri</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Yeni Bakım Talebi</h5></div>
+                    <div class="card-body">
+                        <form id="create-ticket-form" data-testid="create-ticket-form" th:action="@{/maintenance}" method="post">
+                            <div class="mb-3">
+                                <label for="ticket-room" class="form-label">Oda</label>
+                                <select id="ticket-room" data-testid="select-ticket-room" name="roomId" class="form-select" required>
+                                    <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.roomNumber + ' (' + r.roomType + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="ticket-title" class="form-label">Başlık</label>
+                                <input id="ticket-title" data-testid="input-ticket-title" type="text" name="title" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="ticket-priority" class="form-label">Öncelik</label>
+                                <select id="ticket-priority" data-testid="select-ticket-priority" name="priority" class="form-select">
+                                    <option value="LOW">LOW</option>
+                                    <option value="MEDIUM" selected>MEDIUM</option>
+                                    <option value="HIGH">HIGH</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="ticket-desc" class="form-label">Açıklama</label>
+                                <textarea id="ticket-desc" data-testid="input-ticket-description" name="description" class="form-control" rows="2"></textarea>
+                            </div>
+                            <button type="submit" id="btn-create-ticket" data-testid="btn-create-ticket" class="btn btn-primary w-100">Talep Oluştur</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Bakım Talepleri</h5></div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0 align-middle" id="maintenance-table" data-testid="maintenance-table">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Oda</th>
+                                <th>Başlık</th>
+                                <th>Öncelik</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(tickets)}">
+                                <td colspan="5" class="text-center text-muted py-3">Açık bakım talebi yok.</td>
+                            </tr>
+                            <tr th:each="t : ${tickets}" th:attr="data-testid=${'ticket-row-' + t.id}">
+                                <td class="fw-bold" th:text="${t.room.roomNumber}">101</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${t.title}">Klima</div>
+                                    <div class="small text-muted" th:text="${t.description}">Detay</div>
+                                </td>
+                                <td th:text="${t.priority}">MEDIUM</td>
+                                <td>
+                                    <span class="badge status-badge" th:attr="data-testid=${'ticket-status-' + t.id}"
+                                          th:classappend="${t.status == 'RESOLVED'} ? 'bg-success' : 'bg-danger'"
+                                          th:text="${t.status}">OPEN</span>
+                                </td>
+                                <td>
+                                    <form th:if="${t.status != 'RESOLVED'}" th:action="@{/maintenance/{id}/resolve(id=${t.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-success"
+                                                th:attr="data-testid=${'btn-resolve-ticket-' + t.id}">Çözüldü</button>
+                                    </form>
+                                    <span th:if="${t.status == 'RESOLVED'}" class="small text-muted">Tamamlandı</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

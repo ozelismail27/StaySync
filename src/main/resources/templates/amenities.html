@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Oda Olanakları')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('amenities')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Oda Olanakları Yönetimi</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Yeni Olanak Ekle</h5></div>
+                    <div class="card-body">
+                        <form id="create-amenity-form" data-testid="create-amenity-form" th:action="@{/amenities}" method="post">
+                            <div class="mb-3">
+                                <label for="amenity-name" class="form-label">Olanak Adı</label>
+                                <input id="amenity-name" data-testid="input-amenity-name" type="text" name="name"
+                                       class="form-control" placeholder="ör. Jakuzi" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="amenity-desc" class="form-label">Açıklama</label>
+                                <textarea id="amenity-desc" data-testid="input-amenity-description" name="description"
+                                          class="form-control" rows="2"></textarea>
+                            </div>
+                            <button type="submit" id="btn-create-amenity" data-testid="btn-create-amenity"
+                                    class="btn btn-primary w-100">Olanak Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Tanımlı Olanaklar</h5></div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0 align-middle" id="amenities-table" data-testid="amenities-table">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Ad</th>
+                                <th>Açıklama</th>
+                                <th>İşlem</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(amenities)}">
+                                <td colspan="3" class="text-center text-muted py-3">Kayıtlı olanak yok.</td>
+                            </tr>
+                            <tr th:each="a : ${amenities}" th:attr="data-testid=${'amenity-row-' + a.id}">
+                                <td class="fw-semibold" th:text="${a.name}">Wi-Fi</td>
+                                <td th:text="${a.description != null ? a.description : '-'}">-</td>
+                                <td>
+                                    <form th:action="@{/amenities/{id}/delete(id=${a.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                th:attr="data-testid=${'btn-delete-amenity-' + a.id}">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

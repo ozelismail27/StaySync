@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Misafir Yönetimi')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('guests')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Misafir Yönetimi</h2>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form id="guest-search-form" data-testid="guest-search-form" th:action="@{/guests}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label for="guest-search-query" class="form-label">Misafir Ara (Ad, E-posta, Telefon, Kimlik No)</label>
+                        <input id="guest-search-query" data-testid="input-guest-search" type="text" name="query"
+                               class="form-control" th:value="${query}" placeholder="Aramak istediğiniz kelimeyi yazın...">
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" id="btn-search-guests" data-testid="btn-search-guests" class="btn btn-primary">Ara</button>
+                        <a id="btn-reset-guest-search" data-testid="btn-reset-guest-search" th:href="@{/guests}" class="btn btn-outline-secondary">Temizle</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" th:text="${editingGuest != null ? 'Misafir Düzenle' : 'Yeni Misafir Ekle'}">Yeni Misafir Ekle</h5>
+                        <a th:if="${editingGuest != null}" th:href="@{/guests}" class="btn btn-sm btn-outline-secondary">İptal</a>
+                    </div>
+                    <div class="card-body">
+                        <form id="guest-form" data-testid="guest-form"
+                              th:action="${editingGuest != null} ? @{/guests/{id}/update(id=${editingGuest.id})} : @{/guests}"
+                              method="post">
+                            <div class="mb-3">
+                                <label for="guest-full-name" class="form-label">Ad Soyad</label>
+                                <input id="guest-full-name" data-testid="input-guest-fullname" type="text" name="fullName"
+                                       class="form-control" th:value="${editingGuest != null ? editingGuest.fullName : ''}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="guest-email" class="form-label">E-posta</label>
+                                <input id="guest-email" data-testid="input-guest-email" type="email" name="email"
+                                       class="form-control" th:value="${editingGuest != null ? editingGuest.email : ''}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="guest-phone" class="form-label">Telefon</label>
+                                <input id="guest-phone" data-testid="input-guest-phone" type="text" name="phone"
+                                       class="form-control" th:value="${editingGuest != null ? editingGuest.phone : ''}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="guest-identity" class="form-label">TC / Pasaport No</label>
+                                <input id="guest-identity" data-testid="input-guest-identity" type="text" name="identityNumber"
+                                       class="form-control" th:value="${editingGuest != null ? editingGuest.identityNumber : ''}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="guest-notes" class="form-label">Notlar</label>
+                                <textarea id="guest-notes" data-testid="input-guest-notes" name="notes"
+                                          class="form-control" rows="2" th:text="${editingGuest != null ? editingGuest.notes : ''}"></textarea>
+                            </div>
+                            <button type="submit" id="btn-save-guest" data-testid="btn-save-guest" class="btn btn-primary w-100"
+                                    th:text="${editingGuest != null ? 'Değişiklikleri Kaydet' : 'Misafir Ekle'}">Misafir Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Misafir Listesi</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="guests-table" data-testid="guests-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Ad Soyad</th>
+                                    <th>E-posta</th>
+                                    <th>Telefon</th>
+                                    <th>Kimlik No</th>
+                                    <th>Notlar</th>
+                                    <th>İşlem</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(guests)}">
+                                    <td colspan="6" class="text-center text-muted py-3">Kayıtlı misafir bulunamadı.</td>
+                                </tr>
+                                <tr th:each="guest : ${guests}" th:attr="data-testid=${'guest-row-' + guest.id}">
+                                    <td class="fw-semibold" th:text="${guest.fullName}">Ayse Yilmaz</td>
+                                    <td th:text="${guest.email}">ayse@example.com</td>
+                                    <td th:text="${guest.phone != null ? guest.phone : '-'}">-</td>
+                                    <td th:text="${guest.identityNumber != null ? guest.identityNumber : '-'}">-</td>
+                                    <td class="small text-muted" th:text="${guest.notes != null ? guest.notes : '-'}">-</td>
+                                    <td>
+                                        <a th:href="@{/guests(editId=${guest.id}, query=${query})}"
+                                           th:attr="data-testid=${'btn-edit-guest-' + guest.id}"
+                                           class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

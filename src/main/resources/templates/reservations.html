@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rezervasyonlar')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('reservations')}"></aside>
+
+    <main class="main-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h2 class="mb-0" id="page-title" data-testid="page-title">Rezervasyon Listesi ve Arama</h2>
+            <a id="btn-go-new-reservation" data-testid="btn-go-new-reservation"
+               th:href="@{/reservations/new}" class="btn btn-primary">+ Yeni Rezervasyon</a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form id="reservation-filter-form" data-testid="reservation-filter-form"
+                      th:action="@{/reservations}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="filter-res-query" class="form-label">Misafir / Oda / Kod Ara</label>
+                        <input id="filter-res-query" data-testid="input-res-search" type="text" name="query"
+                               class="form-control" th:value="${query}" placeholder="Ad, e-posta, oda no veya kod">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="filter-res-status" class="form-label">Durum</label>
+                        <select id="filter-res-status" data-testid="select-res-status" name="status" class="form-select">
+                            <option value="">Tümü</option>
+                            <option th:each="st : ${statuses}"
+                                    th:value="${st}"
+                                    th:text="${st}"
+                                    th:selected="${selectedStatus == st}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="filter-from-date" class="form-label">Başlangıç Tarihi</label>
+                        <input id="filter-from-date" data-testid="input-res-from-date" type="date" name="fromDate"
+                               class="form-control" th:value="${fromDate}">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="filter-to-date" class="form-label">Bitiş Tarihi</label>
+                        <input id="filter-to-date" data-testid="input-res-to-date" type="date" name="toDate"
+                               class="form-control" th:value="${toDate}">
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" id="btn-filter-reservations" data-testid="btn-filter-reservations"
+                                class="btn btn-primary">Filtrele</button>
+                        <a id="btn-reset-res-filter" data-testid="btn-reset-res-filter"
+                           th:href="@{/reservations}" class="btn btn-outline-secondary">Temizle</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Rezervasyonlar</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle" id="reservations-table" data-testid="reservations-table">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Kod</th>
+                            <th>Misafir</th>
+                            <th>Oda</th>
+                            <th>Giriş - Çıkış</th>
+                            <th>Kişi</th>
+                            <th>Toplam Tutar</th>
+                            <th>Durum</th>
+                            <th>İşlemler</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(reservations)}">
+                            <td colspan="8" class="text-center text-muted py-4">Filtreye uygun rezervasyon bulunamadı.</td>
+                        </tr>
+                        <tr th:each="res : ${reservations}" th:attr="data-testid=${'res-row-' + res.reservationCode}">
+                            <td class="small fw-semibold" th:text="${res.reservationCode}">SS-1</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${res.guestName}">Guest</div>
+                                <div class="small text-muted" th:text="${res.guestEmail}">mail</div>
+                            </td>
+                            <td>
+                                <a th:href="@{/rooms/{id}(id=${res.room.id})}" class="fw-bold"
+                                   th:text="${res.room.roomNumber}">101</a>
+                                <div class="small text-muted" th:text="${res.room.roomType}">STANDARD</div>
+                            </td>
+                            <td class="small">
+                                <div th:text="${res.checkInDate} + ' → ' + ${res.checkOutDate}">dates</div>
+                                <div class="text-muted" th:text="${res.nights} + ' gece'">1 gece</div>
+                            </td>
+                            <td th:text="${res.guestCount}">2</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${res.totalAmount}">1800</div>
+                                <div class="small text-muted" th:text="${res.priceSummary}">summary</div>
+                            </td>
+                            <td>
+                                <span class="badge status-badge"
+                                      th:attr="data-testid=${'res-status-' + res.reservationCode}"
+                                      th:classappend="${res.status.name() == 'CONFIRMED'} ? 'bg-success' :
+                                                      (${res.status.name() == 'CHECKED_IN'} ? 'bg-primary' :
+                                                      (${res.status.name() == 'CHECKED_OUT'} ? 'bg-dark' :
+                                                      (${res.status.name() == 'CANCELLED'} ? 'bg-danger' : 'bg-secondary')))"
+                                      th:text="${res.status}">PENDING</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <form th:if="${res.status.name() == 'PENDING'}"
+                                          th:action="@{/reservations/{id}/confirm(id=${res.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-success"
+                                                th:attr="data-testid=${'btn-confirm-res-' + res.id}">Onayla</button>
+                                    </form>
+                                    <form th:if="${res.status.name() == 'PENDING' || res.status.name() == 'CONFIRMED'}"
+                                          th:action="@{/reservations/{id}/cancel(id=${res.id})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                th:attr="data-testid=${'btn-cancel-res-' + res.id}">İptal Et</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

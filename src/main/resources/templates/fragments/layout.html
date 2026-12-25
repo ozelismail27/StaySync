@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | StaySync'">StaySync</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #1e293b;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            padding: 1.25rem 0.75rem;
+        }
+        .sidebar-brand {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0 0.75rem 1rem 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .sidebar-nav .nav-link {
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .sidebar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+        .sidebar-nav .nav-link.active {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .main-content {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            min-width: 0;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+            border-radius: 10px;
+        }
+        .status-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.35em 0.65em;
+        }
+        @media (max-width: 991.98px) {
+            .app-shell {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<aside th:fragment="sidebar(activePage)" id="sidebar-nav" data-testid="sidebar-nav" class="sidebar">
+    <a class="sidebar-brand" id="nav-brand" data-testid="nav-brand" th:href="@{/dashboard}">
+        StaySync
+        <div class="small fw-normal text-secondary" style="font-size: 0.75rem;">Hotel Management</div>
+    </a>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST', 'HOUSEKEEPING')">
+            <a id="nav-dashboard" data-testid="nav-dashboard" class="nav-link"
+               th:classappend="${activePage == 'dashboard'} ? 'active'" th:href="@{/dashboard}">Dashboard</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST', 'HOUSEKEEPING')">
+            <a id="nav-rooms" data-testid="nav-rooms" class="nav-link"
+               th:classappend="${activePage == 'rooms'} ? 'active'" th:href="@{/rooms}">Odalar</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-amenities" data-testid="nav-amenities" class="nav-link"
+               th:classappend="${activePage == 'amenities'} ? 'active'" th:href="@{/amenities}">Oda Olanakları</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-guests" data-testid="nav-guests" class="nav-link"
+               th:classappend="${activePage == 'guests'} ? 'active'" th:href="@{/guests}">Misafirler</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-reservations" data-testid="nav-reservations" class="nav-link"
+               th:classappend="${activePage == 'reservations'} ? 'active'" th:href="@{/reservations}">Rezervasyonlar</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-reservations-new" data-testid="nav-reservations-new" class="nav-link"
+               th:classappend="${activePage == 'reservations-new'} ? 'active'" th:href="@{/reservations/new}">Yeni Rezervasyon</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-front-desk" data-testid="nav-front-desk" class="nav-link"
+               th:classappend="${activePage == 'front-desk'} ? 'active'" th:href="@{/front-desk}">Resepsiyon (Check-In/Out)</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-invoices" data-testid="nav-invoices" class="nav-link"
+               th:classappend="${activePage == 'invoices'} ? 'active'" th:href="@{/invoices}">Faturalar</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'RECEPTIONIST')">
+            <a id="nav-payments" data-testid="nav-payments" class="nav-link"
+               th:classappend="${activePage == 'payments'} ? 'active'" th:href="@{/payments}">Ödemeler</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'HOUSEKEEPING')">
+            <a id="nav-housekeeping" data-testid="nav-housekeeping" class="nav-link"
+               th:classappend="${activePage == 'housekeeping'} ? 'active'" th:href="@{/housekeeping}">Kat Hizmetleri</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'HOUSEKEEPING')">
+            <a id="nav-maintenance" data-testid="nav-maintenance" class="nav-link"
+               th:classappend="${activePage == 'maintenance'} ? 'active'" th:href="@{/maintenance}">Arıza &amp; Bakım</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a id="nav-pricing" data-testid="nav-pricing" class="nav-link"
+               th:classappend="${activePage == 'pricing'} ? 'active'" th:href="@{/pricing-rules}">Fiyat Kuralları</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a id="nav-reports" data-testid="nav-reports" class="nav-link"
+               th:classappend="${activePage == 'reports'} ? 'active'" th:href="@{/reports}">Raporlar</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a id="nav-users" data-testid="nav-users" class="nav-link"
+               th:classappend="${activePage == 'users'} ? 'active'" th:href="@{/users}">Kullanıcılar</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a id="nav-audit-logs" data-testid="nav-audit-logs" class="nav-link"
+               th:classappend="${activePage == 'audit-logs'} ? 'active'" th:href="@{/audit-logs}">İşlem Kayıtları</a>
+        </li>
+    </ul>
+    <div sec:authorize="isAuthenticated()" class="mt-auto pt-3 border-top border-secondary">
+        <div class="small text-light mb-2 px-2">
+            Kullanıcı: <strong sec:authentication="name">user</strong>
+        </div>
+        <form th:action="@{/logout}" method="post" class="px-2">
+            <button type="submit" id="btn-logout" data-testid="btn-logout"
+                    class="btn btn-outline-light btn-sm w-100">Çıkış Yap</button>
+        </form>
+    </div>
+</aside>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" id="alert-success" data-testid="alert-success"
+         class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+    <div th:if="${errorMessage}" id="alert-error" data-testid="alert-error"
+         class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</th:block>
+</body>
+</html>

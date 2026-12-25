@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Faturalar')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('invoices')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Faturalar Yönetimi</h2>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Yeni Fatura Oluştur</h5></div>
+                    <div class="card-body">
+                        <form id="create-invoice-form" data-testid="create-invoice-form" th:action="@{/invoices}" method="post">
+                            <div class="mb-3">
+                                <label for="invoice-reservation" class="form-label">Rezervasyon</label>
+                                <select id="invoice-reservation" data-testid="select-invoice-reservation" name="reservationId" class="form-select" required>
+                                    <option th:each="r : ${reservations}" th:value="${r.id}"
+                                            th:text="${r.reservationCode + ' - ' + r.guestName + ' (' + r.totalAmount + ')'}"></option>
+                                </select>
+                            </div>
+                            <button type="submit" id="btn-create-invoice" data-testid="btn-create-invoice"
+                                    class="btn btn-primary w-100">Fatura Kes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white"><h5 class="mb-0">Fatura Listesi</h5></div>
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0 align-middle" id="invoices-table" data-testid="invoices-table">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Fatura No</th>
+                                <th>Rezervasyon</th>
+                                <th>Ara Toplam</th>
+                                <th>KDV</th>
+                                <th>Toplam</th>
+                                <th>Durum</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(invoices)}">
+                                <td colspan="6" class="text-center text-muted py-3">Henüz fatura kesilmedi.</td>
+                            </tr>
+                            <tr th:each="inv : ${invoices}" th:attr="data-testid=${'invoice-row-' + inv.invoiceNumber}">
+                                <td class="fw-bold" th:text="${inv.invoiceNumber}">INV-1</td>
+                                <td th:text="${inv.reservation.reservationCode}">SS-1</td>
+                                <td th:text="${inv.subtotal}">900.00</td>
+                                <td th:text="${inv.taxAmount}">100.00</td>
+                                <td class="fw-semibold" th:text="${inv.totalAmount}">1000.00</td>
+                                <td>
+                                    <span class="badge status-badge"
+                                          th:classappend="${inv.status == 'PAID'} ? 'bg-success' : 'bg-warning text-dark'"
+                                          th:text="${inv.status}">ISSUED</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

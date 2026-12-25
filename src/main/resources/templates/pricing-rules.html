@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fiyat Kuralları')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('pricing')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Dinamik Fiyat Kuralları</h2>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" th:text="${editingRule != null ? 'Fiyat Kuralı Düzenle' : 'Yeni Fiyat Kuralı'}">Yeni Fiyat Kuralı</h5>
+                        <a th:if="${editingRule != null}" id="btn-cancel-edit-rule" data-testid="btn-cancel-edit-rule"
+                           th:href="@{/pricing-rules}" class="btn btn-sm btn-outline-secondary">İptal</a>
+                    </div>
+                    <div class="card-body">
+                        <form id="pricing-rule-form" data-testid="pricing-rule-form"
+                              th:action="${editingRule != null} ? @{/pricing-rules/{id}/update(id=${editingRule.id})} : @{/pricing-rules}"
+                              method="post">
+                            <div class="mb-3">
+                                <label for="rule-name" class="form-label">Kural Adı</label>
+                                <input id="rule-name" data-testid="input-rule-name" type="text" name="name"
+                                       class="form-control" placeholder="ör. Yaz Sezonu"
+                                       th:value="${editingRule != null ? editingRule.name : ''}" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col">
+                                    <label for="rule-type" class="form-label">Kural Tipi</label>
+                                    <select id="rule-type" data-testid="select-rule-type" name="ruleType" class="form-select" required>
+                                        <option th:each="rt : ${ruleTypes}"
+                                                th:value="${rt}"
+                                                th:text="${rt}"
+                                                th:selected="${editingRule != null && editingRule.ruleType == rt}"></option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label for="rule-room-type" class="form-label">Oda Tipi (Ops.)</label>
+                                    <select id="rule-room-type" data-testid="select-rule-room-type" name="roomType" class="form-select">
+                                        <option value="">Tümü</option>
+                                        <option th:each="t : ${roomTypes}"
+                                                th:value="${t}"
+                                                th:text="${t}"
+                                                th:selected="${editingRule != null && editingRule.roomType == t}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col">
+                                    <label for="rule-adjustment-type" class="form-label">Hesaplama Tipi</label>
+                                    <select id="rule-adjustment-type" data-testid="select-rule-adjustment-type"
+                                            name="adjustmentType" class="form-select" required>
+                                        <option th:each="at : ${adjustmentTypes}"
+                                                th:value="${at}"
+                                                th:text="${at}"
+                                                th:selected="${editingRule != null && editingRule.adjustmentType == at}"></option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label for="rule-adjustment-value" class="form-label">Değer</label>
+                                    <input id="rule-adjustment-value" data-testid="input-rule-adjustment-value"
+                                           type="number" step="0.01" name="adjustmentValue" class="form-control"
+                                           placeholder="1.25 / 20 / -10"
+                                           th:value="${editingRule != null ? editingRule.adjustmentValue : ''}" required>
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col">
+                                    <label for="rule-start-date" class="form-label">Başlangıç (Sezon)</label>
+                                    <input id="rule-start-date" data-testid="input-rule-start-date" type="date"
+                                           name="startDate" class="form-control"
+                                           th:value="${editingRule != null ? editingRule.startDate : ''}">
+                                </div>
+                                <div class="col">
+                                    <label for="rule-end-date" class="form-label">Bitiş (Sezon)</label>
+                                    <input id="rule-end-date" data-testid="input-rule-end-date" type="date"
+                                           name="endDate" class="form-control"
+                                           th:value="${editingRule != null ? editingRule.endDate : ''}">
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col">
+                                    <label for="rule-min-nights" class="form-label">Min Gece (Uzun)</label>
+                                    <input id="rule-min-nights" data-testid="input-rule-min-nights" type="number" min="1"
+                                           name="minNights" class="form-control"
+                                           th:value="${editingRule != null ? editingRule.minNights : ''}">
+                                </div>
+                                <div class="col">
+                                    <label for="rule-priority" class="form-label">Öncelik</label>
+                                    <input id="rule-priority" data-testid="input-rule-priority" type="number"
+                                           name="priority" class="form-control"
+                                           th:value="${editingRule != null ? editingRule.priority : 50}">
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col">
+                                    <label for="rule-min-days" class="form-label">Min Gün Önce</label>
+                                    <input id="rule-min-days" data-testid="input-rule-min-days" type="number"
+                                           name="minDaysBeforeCheckIn" class="form-control" placeholder="Erken rez."
+                                           th:value="${editingRule != null ? editingRule.minDaysBeforeCheckIn : ''}">
+                                </div>
+                                <div class="col">
+                                    <label for="rule-max-days" class="form-label">Max Gün Önce</label>
+                                    <input id="rule-max-days" data-testid="input-rule-max-days" type="number"
+                                           name="maxDaysBeforeCheckIn" class="form-control" placeholder="Son dakika"
+                                           th:value="${editingRule != null ? editingRule.maxDaysBeforeCheckIn : ''}">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="rule-description" class="form-label">Açıklama</label>
+                                <textarea id="rule-description" data-testid="input-rule-description" name="description"
+                                          class="form-control" rows="2"
+                                          th:text="${editingRule != null ? editingRule.description : ''}"></textarea>
+                            </div>
+                            <button type="submit" id="btn-save-rule" data-testid="btn-save-rule" class="btn btn-primary w-100"
+                                    th:text="${editingRule != null ? 'Kuralı Güncelle' : 'Kural Ekle'}">Kural Ekle</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Tanımlı Fiyat Kuralları</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle" id="pricing-rules-table" data-testid="pricing-rules-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Öncelik</th>
+                                    <th>Ad</th>
+                                    <th>Tip</th>
+                                    <th>Etki</th>
+                                    <th>Koşul</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="rule : ${rules}" th:attr="data-testid=${'rule-row-' + rule.id}">
+                                    <td th:text="${rule.priority}">10</td>
+                                    <td>
+                                        <div class="fw-semibold" th:text="${rule.name}">Rule</div>
+                                        <div class="small text-muted" th:text="${rule.description}">Desc</div>
+                                    </td>
+                                    <td class="small" th:text="${rule.ruleType}">WEEKEND</td>
+                                    <td class="small" th:text="${rule.adjustmentType + ': ' + rule.adjustmentValue}">PERCENTAGE</td>
+                                    <td class="small">
+                                        <span th:if="${rule.roomType != null}" th:text="${rule.roomType + ' '}"></span>
+                                        <span th:if="${rule.startDate != null}" th:text="${rule.startDate + ' .. ' + rule.endDate}"></span>
+                                        <span th:if="${rule.minNights != null}" th:text="'Min ' + ${rule.minNights} + ' gece'"></span>
+                                        <span th:if="${rule.minDaysBeforeCheckIn != null}" th:text="${rule.minDaysBeforeCheckIn} + '+ gün önce'"></span>
+                                    </td>
+                                    <td>
+                                        <span class="badge status-badge"
+                                              th:attr="data-testid=${'rule-status-' + rule.id}"
+                                              th:classappend="${rule.active} ? 'bg-success' : 'bg-secondary'"
+                                              th:text="${rule.active} ? 'ACTIVE' : 'INACTIVE'">ACTIVE</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a th:href="@{/pricing-rules(editId=${rule.id})}"
+                                               th:attr="data-testid=${'btn-edit-rule-' + rule.id}"
+                                               class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                            <form th:action="@{/pricing-rules/{id}/toggle(id=${rule.id})}" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary"
+                                                        th:attr="data-testid=${'btn-toggle-rule-' + rule.id}">Aktif/Pasif</button>
+                                            </form>
+                                            <form th:action="@{/pricing-rules/{id}/delete(id=${rule.id})}" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        th:attr="data-testid=${'btn-delete-rule-' + rule.id}">Sil</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

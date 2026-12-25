@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gelir ve Doluluk Raporları')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('reports')}"></aside>
+
+    <main class="main-content">
+        <h2 class="mb-4" id="page-title" data-testid="page-title">Gelir ve Doluluk Raporları</h2>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form id="report-filter-form" data-testid="report-filter-form"
+                      th:action="@{/reports}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="report-start-date" class="form-label">Başlangıç Tarihi</label>
+                        <input id="report-start-date" data-testid="input-report-start-date" type="date"
+                               name="startDate" class="form-control" th:value="${startDate}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="report-end-date" class="form-label">Bitiş Tarihi</label>
+                        <input id="report-end-date" data-testid="input-report-end-date" type="date"
+                               name="endDate" class="form-control" th:value="${endDate}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" id="btn-generate-report" data-testid="btn-generate-report"
+                                class="btn btn-primary w-100">Raporu Oluştur</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <th:block th:if="${report != null}">
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card p-3 border-start border-4 border-success">
+                        <div class="text-muted small">Toplam Gelir</div>
+                        <div class="fs-3 fw-bold text-success" id="report-total-revenue" data-testid="report-total-revenue"
+                             th:text="${report.totalRevenue}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 border-start border-4 border-primary">
+                        <div class="text-muted small">Ortalama Oda Fiyatı (ADR)</div>
+                        <div class="fs-3 fw-bold text-primary" id="report-adr" data-testid="report-adr"
+                             th:text="${report.averageDailyRate}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 border-start border-4 border-info">
+                        <div class="text-muted small">Dönem Doluluk Oranı</div>
+                        <div class="fs-3 fw-bold text-info" id="report-occupancy-rate" data-testid="report-occupancy-rate"
+                             th:text="${report.occupancyRate} + '%'">0%</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 border-start border-4 border-secondary">
+                        <div class="text-muted small">Satılan Oda-Gece / Rezervasyon</div>
+                        <div class="fs-3 fw-bold text-dark" id="report-nights-sold" data-testid="report-nights-sold"
+                             th:text="${report.roomNightsSold} + ' / ' + ${report.reservationCount}">0 / 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Oda Tipine Göre Gelir</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle" id="report-roomtype-table" data-testid="report-roomtype-table">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Oda Tipi</th>
+                                        <th>Rez. Sayısı</th>
+                                        <th>Satılan Gece</th>
+                                        <th>Gelir</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="row : ${report.byRoomType}" th:attr="data-testid=${'report-type-' + row.roomType}">
+                                        <td class="fw-semibold" th:text="${row.roomType}">STANDARD</td>
+                                        <td th:text="${row.reservationCount}">0</td>
+                                        <td th:text="${row.roomNightsSold}">0</td>
+                                        <td class="fw-bold" th:text="${row.revenue}">0.00</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Günlük Doluluk Dağılımı</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle" id="report-daily-table" data-testid="report-daily-table">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Dolu / Toplam Oda</th>
+                                        <th>Doluluk %</th>
+                                        <th style="width: 35%;">Görünüm</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="day : ${report.dailyOccupancy}" th:attr="data-testid=${'report-day-' + day.date}">
+                                        <td th:text="${day.date}">2026-12-25</td>
+                                        <td th:text="${day.occupiedRooms} + ' / ' + ${day.totalRooms}">0 / 0</td>
+                                        <td class="fw-semibold" th:text="${day.occupancyRate} + '%'">0%</td>
+                                        <td>
+                                            <div class="progress" style="height: 16px;">
+                                                <div class="progress-bar bg-primary" role="progressbar"
+                                                     th:style="'width: ' + ${day.occupancyRate} + '%'"
+                                                     th:text="${day.occupancyRate} + '%'">0%</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
